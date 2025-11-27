@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth" >
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>SULTAN ISKANDAR MUDA - Kantin Digital</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body {
+      background: #0f172a;
+      color: #f1f5f9;
+    }
+    .card {
+      background: #1e293b;
+      padding: 1rem;
+      border-radius: 0.5rem;
+      box-shadow: 0 0 10px rgb(148 163 184 / 0.3);
+    }
+    .btn-primary {
+      background-color: #2563eb;
+      color: white;
+      padding: 0.5rem 1rem;
+      border-radius: 0.375rem;
+      font-weight: 600;
+      transition: background-color 0.3s ease;
+    }
+    .btn-primary:hover:not(:disabled) {
+      background-color: #1e40af;
+    }
+    .btn-primary:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+    .btn-green {
+      background-color: #22c55e;
+      color: white;
+      padding: 0.5rem 1rem;
+      border-radius: 0.375rem;
+      font-weight: 600;
+      transition: background-color 0.3s ease;
+    }
+    .btn-green:hover {
+      background-color: #15803d;
+    }
+    .btn-danger {
+      background-color: #ef4444;
+      color: white;
+      padding: 0.5rem 1rem;
+      border-radius: 0.375rem;
+      font-weight: 600;
+      transition: background-color 0.3s ease;
+    }
+    .btn-danger:hover {
+      background-color: #b91c1c;
+    }
+    nav button {
+      background-color: #334155;
+      color: #cbd5e1;
+      padding: 0.5rem 1rem;
+      border-radius: 0.375rem;
+      font-weight: 600;
+      margin-right: 0.5rem;
+      margin-bottom: 0.5rem;
+      transition: background-color 0.3s ease;
+    }
+    nav button:hover {
+      background-color: #64748b;
+      color: white;
+    }
+    nav button.active {
+      background-color: #2563eb;
+      color: white;
+    }
+    input[type="text"], input[type="password"], input[type="number"] {
+      background: #e2e8f0;
+      color: black;
+      border-radius: 0.375rem;
+      padding: 0.5rem;
+      width: 100%;
+      border: none;
+      font-size: 1rem;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col items-center justify-center p-4">
+
+  <!-- Halaman Login -->
+  <section id="loginPage" class="max-w-md w-full">
+    <div class="card">
+      <h1 class="text-2xl font-bold mb-4">Login Kantin Digital</h1>
+      <form id="loginForm" class="space-y-4">
+        <div>
+          <label for="username" class="block font-semibold mb-1">Username</label>
+          <input id="username" name="username" type="text" required autocomplete="off" />
+        </div>
+        <div>
+          <label for="password" class="block font-semibold mb-1">Password</label>
+          <input id="password" name="password" type="password" required autocomplete="off" />
+        </div>
+        <button type="submit" class="btn-primary w-full">Login</button>
+      </form>
+      <p class="mt-2 text-sm text-gray-400">
+        Gunakan username: <b>admin</b> (admin), <b>murid1</b>, <b>murid2</b> (password sembarang)
+      </p>
+    </div>
+  </section>
+
+  <!-- Halaman Dashboard -->
+  <section id="dashboardPage" class="max-w-4xl w-full hidden flex-col space-y-6">
+    <header class="flex justify-between items-center mb-4">
+      <h1 class="text-xl font-bold flex items-center space-x-2">
+        <img src="sim.jpg" alt="Logo SIM" class="w-10 h-10 rounded" />
+        <span>SULTAN ISKANDAR MUDA</span>
+      </h1>
+      <button id="modeToggle" aria-label="Toggle Dark Mode" title="Toggle Dark Mode" class="text-yellow-400 font-bold text-xl">☀️</button>
+    </header>
+
+    <nav class="flex flex-wrap">
+      <button data-page="home" class="active">Beranda</button>
+      <button data-page="menu">Pesan Makanan</button>
+      <button data-page="topup">Saldo / Top-up</button>
+      <button data-page="history">Riwayat Transaksi</button>
+      <button data-page="account">Pengaturan Akun</button>
+    </nav>
+
+    <main id="pageContent" class="min-h-[300px]"></main>
+  </section>
+
+  <script>
+  // Data dummy pengguna
+  const users = [
+    { username: "admin", password: "admin", role: "admin", name: "Admin SIM", saldo: 0 },
+    { username: "murid1", password: "murid", role: "murid", name: "Murid Satu", saldo: 50000 },
+    { username: "murid2", password: "murid", role: "murid", name: "Murid Dua", saldo: 2122222 },
+  ];
+
+  // Data dummy menu kantin
+  const menuKantin = [
+    { id: 1, nama: "Nasi Goreng", harga: 15000, stok: 20, img: "https://tse4.mm.bing.net/th/id/OIP.2v3MY-EVr96EmJLFIQKCugHaE1?rs=1&pid=ImgDetMain&o=7&rm=3" },
+    { id: 2, nama: "Mie Ayam", harga: 12000, stok: 15, img: "https://images.lifestyleasia.com/wp-content/uploads/sites/6/2025/02/13155405/Snapinst.app_117225638_185196176305980_1147217502501331449_n_1080-622x560.jpg?tr=w-500" },
+    { id: 3, nama: "Es Teh Manis", harga: 7000, stok: 30, img: "https://tse1.mm.bing.net/th/id/OIP.IRXwDqnGPGiyAKAkBmPEVgHaHa?rs=1&pid=ImgDetMain&o=7&rm=3" },
+  ];
+
+  // Data transaksi dummy
+  let transaksi = [];
+
+  // State aplikasi
+  let currentUser = null;
+  let currentPage = "home";
+
+  // Elemen DOM
+  const loginPage = document.getElementById("loginPage");
+  const dashboardPage = document.getElementById("dashboardPage");
+  const pageContent = document.getElementById("pageContent");
+  const loginForm = document.getElementById("loginForm");
+  const modeToggle = document.getElementById("modeToggle");
+
+  // Utility format rupiah
+  function formatRupiah(angka) {
+    return "Rp " + angka.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+  }
+
+  // Render halaman
+  function renderPage() {
+    if (!currentUser) return;
+
+    // Set active nav button
+    dashboardPage.querySelectorAll("nav button").forEach(btn => {
+      btn.classList.toggle("active", btn.getAttribute("data-page") === currentPage);
+    });
+
+    switch(currentPage) {
+      case "home":
+        renderHome();
+        break;
+      case "menu":
+        renderMenu();
+        break;
+      case "topup":
+        renderTopUp();
+        break;
+      case "history":
+        renderHistory();
+        break;
+      case "account":
+        renderAccount();
+        break;
+    }
+  }
+
+  // Halaman Beranda
+  function renderHome() {
+    pageContent.innerHTML = `
+    <div class="card">
+      <h2 class="text-xl font-semibold mb-3">Selamat datang, ${currentUser.name}!</h2>
+      <p>Saldo saat ini: <span class="text-yellow-400 font-bold">${formatRupiah(currentUser.saldo)}</span></p>
+    </div>`;
+  }
+
+  // Halaman Menu Pesan
+  function renderMenu() {
+    if(currentUser.role === "admin") {
+      pageContent.innerHTML = `<div class="card"><h2 class="text-xl font-semibold mb-3">Admin tidak bisa pesan makanan.</h2></div>`;
+      return;
+    }
+    let html = `<div class="space-y-4">`;
+    menuKantin.forEach(item => {
+      html += `
+      <div class="card flex items-center space-x-4">
+        <img src="${item.img}" alt="${item.nama}" class="w-20 h-20 rounded object-cover" />
+        <div class="flex-1">
+          <h3 class="font-semibold text-lg">${item.nama}</h3>
+          <p>Harga: ${formatRupiah(item.harga)}</p>
+          <p>Stok: ${item.stok}</p>
+        </div>
+        <button class="btn-primary" ${item.stok === 0 ? "disabled" : ""} data-id="${item.id}">Pesan</button>
+      </div>`;
+    });
+    html += `</div>`;
+    pageContent.innerHTML = html;
+
+    // Tambah event klik pesan
+    document.querySelectorAll(".btn-primary[data-id]").forEach(btn => {
+      btn.onclick = () => {
+        const id = +btn.getAttribute("data-id");
+        pesanMakanan(id);
+      };
+    });
+  }
+
+  // Fungsi pesan makanan
+  function pesanMakanan(id) {
+    const item = menuKantin.find(i => i.id === id);
+    if (!item || item.stok === 0) {
+      alert("Maaf, makanan tidak tersedia.");
+      return;
+    }
+    if (currentUser.saldo < item.harga) {
+      alert("Saldo tidak cukup, silakan top-up.");
+      return;
+    }
+    // Kurangi stok & saldo
+    item.stok--;
+    currentUser.saldo -= item.harga;
+    // Catat transaksi
+    transaksi.push({
+      id: transaksi.length + 1,
+      user: currentUser.username,
+      item: item.nama,
+      harga: item.harga,
+      waktu: new Date().toLocaleString(),
+      tipe: "Pembelian"
+    });
+    alert(`Berhasil membeli ${item.nama}.`);
+    renderPage();
+  }
+
+  // Halaman Top-Up
+  function renderTopUp() {
+    pageContent.innerHTML = `
+    <div class="card max-w-md mx-auto">
+      <h2 class="text-xl font-semibold mb-3">Top-Up Saldo</h2>
+      <p>Saldo Anda saat ini: <b>${formatRupiah(currentUser.saldo)}</b></p>
+      <form id="topupForm" class="space-y-4">
+        <label for="nominal" class="font-semibold">Nominal Top-Up</label>
+        <input id="nominal" type="number" min="1000" step="1000" required class="w-full rounded border border-gray-400 p-2 text-black" />
+        <button type="submit" class="btn-green w-full">Top-Up</button>
+      </form>
+    </div>`;
+    const topupForm = document.getElementById("topupForm");
+    topupForm.onsubmit = e => {
+      e.preventDefault();
+      const nominal = parseInt(document.getElementById("nominal").value);
+      if (isNaN(nominal) || nominal < 1000) {
+        alert("Nominal top-up minimal Rp 1.000.");
+        return;
+      }
+      currentUser.saldo += nominal;
+      transaksi.push({
+        id: transaksi.length + 1,
+        user: currentUser.username,
+        item: "Top-Up Saldo",
+        harga: nominal,
+        waktu: new Date().toLocaleString(),
+        tipe: "Top-Up"
+      });
+      alert(`Top-up sebesar ${formatRupiah(nominal)} berhasil!`);
+      renderPage();
+    };
+  }
+
+  // Halaman Riwayat Transaksi
+  function renderHistory() {
+    let html = `
+    <div class="card max-w-lg mx-auto">
+      <h2 class="text-xl font-semibold mb-3">Riwayat Transaksi</h2>`;
+    const userTrans = transaksi.filter(t => t.user === currentUser.username).reverse();
+    if (userTrans.length === 0) {
+      html += `<p>Belum ada transaksi.</p>`;
+    } else {
+      html += `<ul class="divide-y divide-gray-600 max-h-64 overflow-y-auto">`;
+      userTrans.forEach(t => {
+        html += `
+        <li class="py-2 flex justify-between">
+          <div>
+            <div class="font-semibold">${t.item}</div>
+            <div class="text-xs text-gray-400">${t.waktu}</div>
+          </div>
+          <div class="${t.tipe === 'Top-Up' ? 'text-green-400' : 'text-yellow-400'} font-semibold">
+            ${t.tipe === 'Top-Up' ? '+' : '-'}${formatRupiah(t.harga)}
+          </div>
+        </li>`;
+      });
+      html += `</ul>`;
+    }
+    html += `</div>`;
+    pageContent.innerHTML = html;
+  }
+
+  // Halaman Akun
+  function renderAccount() {
+    pageContent.innerHTML = `
+    <div class="card max-w-md mx-auto space-y-4">
+      <h2 class="text-xl font-semibold mb-3">Profil Akun</h2>
+      <p><b>Nama:</b> ${currentUser.name}</p>
+      <p><b>Username:</b> ${currentUser.username}</p>
+      <p><b>Role:</b> ${currentUser.role}</p>
+      <p><b>Saldo:</b> ${formatRupiah(currentUser.saldo)}</p>
+      <button id="logoutBtn" class="btn-danger w-full mt-4">Logout</button>
+    </div>`;
+    document.getElementById("logoutBtn").onclick = () => {
+      logout();
+    };
+  }
+
+  // Logout
+  function logout() {
+    currentUser = null;
+    loginPage.classList.remove("hidden");
+    dashboardPage.classList.add("hidden");
+    currentPage = "home";
+    pageContent.innerHTML = "";
+    loginForm.reset();
+  }
+
+  // Event login
+  loginForm.onsubmit = e => {
+    e.preventDefault();
+    const username = loginForm.username.value.trim();
+    const password = loginForm.password.value.trim();
+    const user = users.find(u => u.username === username && u.password === password);
+    if (!user) {
+      alert("Username atau password salah.");
+      return;
+    }
+    currentUser = {...user};
+    loginPage.classList.add("hidden");
+    dashboardPage.classList.remove("hidden");
+    renderPage();
+  };
+
+  // Event navigasi halaman
+  dashboardPage.querySelectorAll("nav button").forEach(btn => {
+    btn.addEventListener("click", () => {
+      currentPage = btn.getAttribute("data-page");
+      renderPage();
+    });
+  });
+
+  // Dark/light mode toggle & save preference
+  function loadTheme() {
+    const theme = localStorage.getItem("theme");
+    if (theme === "light") {
+      document.documentElement.classList.remove("dark");
+      modeToggle.textContent = "☀️";
+      document.body.style.background = "#f1f5f9";
+      document.body.style.color = "#0f172a";
+    } else {
+      document.documentElement.classList.add("dark");
+      modeToggle.textContent = "🌙";
+      document.body.style.background = "#0f172a";
+      document.body.style.color = "#f1f5f9";
+    }
+  }
+  modeToggle.onclick = () => {
+    const theme = localStorage.getItem("theme");
+    if (theme === "light") {
+      localStorage.setItem("theme", "dark");
+    } else {
+      localStorage.setItem("theme", "light");
+    }
+    loadTheme();
+  };
+  loadTheme();
+// Halaman Top-Up
+function renderTopUp() {
+  pageContent.innerHTML = `
+  <div class="card max-w-md mx-auto space-y-4">
+    <h2 class="text-xl font-semibold mb-3">Top-Up Saldo</h2>
+    <p>Saldo Anda saat ini: <b>${formatRupiah(currentUser.saldo)}</b></p>
+    <form id="topupForm" class="space-y-4">
+      <label for="nominal" class="font-semibold">Nominal Top-Up</label>
+      <input id="nominal" type="number" min="1000" step="1000" required class="w-full rounded border border-gray-400 p-2 text-black" />
+      <button type="submit" class="btn-green w-full">Top-Up</button>
+    </form>
+    <div class="mt-10 text-center">
+      <p class="font-semibold mb-2">Scan QR berikut untuk bayar:</p>
+      <img src="qris.jpg" alt="QR Top-Up SIM" class="mx-auto w-40 h-40"/>
+      <p class="text-xs text-gray-400 mt-2">Gunakan aplikasi e-wallet Anda untuk scan QR.</p>
+    </div>
+  </div>`;
+
+  // Event Top-Up
+  const topupForm = document.getElementById("topupForm");
+  topupForm.onsubmit = e => {
+    e.preventDefault();
+    const nominal = parseInt(document.getElementById("nominal").value);
+    if (isNaN(nominal) || nominal < 1000) {
+      alert("Nominal top-up minimal Rp 1.000.");
+      return;
+    }
+    currentUser.saldo += nominal;
+    transaksi.push({
+      id: transaksi.length + 1,
+      user: currentUser.username,
+      item: "Top-Up Saldo",
+      harga: nominal,
+      waktu: new Date().toLocaleString(),
+      tipe: "Top-Up"
+    });
+    alert(`Top-up sebesar ${formatRupiah(nominal)} berhasil!`);
+    renderPage();
+  };
+}
+// Halaman Top-Up dengan QR 160x160px
+function renderTopUp() {
+  pageContent.innerHTML = `
+  <div class="card max-w-md mx-auto space-y-4">
+    <h2 class="text-xl font-semibold mb-3">Top-Up Saldo</h2>
+    <p>Saldo Anda saat ini: <b>${formatRupiah(currentUser.saldo)}</b></p>
+
+    <label for="nominal" class="font-semibold">Nominal Top-Up</label>
+    <input id="nominal" type="number" min="1000" step="1000" class="w-full rounded border border-gray-400 p-2 text-black" placeholder="Masukkan nominal" />
+
+    <div class="mt-4 text-center">
+      <p class="font-semibold mb-2">Scan QR berikut untuk top-up otomatis:</p>
+      <img src="qris.jpg" alt="QR Top-Up SIM" class="mx-auto" style="width:160px; height:160px; object-fit:contain;"/>
+      <div id="qr-reader" class="mx-auto w-64 h-64"></div>
+      <p class="text-xs text-gray-400 mt-2">Arahkan kamera ke QR yang valid.</p>
+    </div>
+  </div>`;
+
+  // Fungsi top-up
+  function topUpSaldo(nominal) {
+    if (isNaN(nominal) || nominal < 1000) {
+      alert("Nominal top-up minimal Rp 1.000.");
+      return;
+    }
+    currentUser.saldo += nominal;
+    transaksi.push({
+      id: transaksi.length + 1,
+      user: currentUser.username,
+      item: "Top-Up Saldo via QR",
+      harga: nominal,
+      waktu: new Date().toLocaleString(),
+      tipe: "Top-Up"
+    });
+    alert(`Top-up sebesar ${formatRupiah(nominal)} berhasil!`);
+    renderPage();
+  }
+
+  // QR Scanner
+  if (window.Html5Qrcode) {
+    const html5QrCode = new Html5Qrcode("qr-reader");
+    html5QrCode.start(
+      { facingMode: "environment" },
+      { fps: 10, qrbox: 250 },
+      qrCodeMessage => {
+        const nominal = parseInt(qrCodeMessage.replace(/\D/g, ""));
+        if (!isNaN(nominal)) {
+          topUpSaldo(nominal);
+          html5QrCode.stop();
+        } else {
+          alert("QR tidak valid untuk top-up.");
+        }
+      },
+      errorMessage => {}
+    ).catch(err => console.error("Tidak dapat mengakses kamera:", err));
+  }
+}
+
+  </script>
+
+</body>
+</html>
